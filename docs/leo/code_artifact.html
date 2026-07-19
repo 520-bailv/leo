@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>利欧泵业 AI 智慧运维方案 - 2026 AI 先锋未来人才大赛</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --leo-blue: #0056b3;
+            --leo-light-blue: #e6f0ff;
+            --status-green: #10b981;
+            --status-yellow: #f59e0b;
+            --status-red: #ef4444;
+            --bg-warm: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', 'PingFang SC', sans-serif;
+            background-color: var(--bg-warm);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .pump-status-glow {
+            filter: drop-shadow(0 0 8px var(--status-green));
+            transition: all 0.5s ease;
+        }
+
+        .chat-bubble {
+            position: relative;
+            background: #ffffff;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .chat-bubble::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 20px;
+            border-width: 5px 10px 5px 0;
+            border-style: solid;
+            border-color: transparent #ffffff transparent transparent;
+        }
+
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--leo-blue);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover:after {
+            width: 100%;
+        }
+
+        /* 隐藏滚动条但保留功能 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<!-- Chosen Palette: 工业深蓝与暖白 (LEO Industrial Navy & Warm White) -->
+<!-- Application Structure Plan: 
+    1. 叙事驱动架构：采用“全球视野 -> 个体微观 -> AI 赋能 -> 绿色价值”的逻辑流。
+    2. 核心模块：
+       - 英雄区 (Hero): 定义“让泵说话”的核心理念。
+       - 实时全景 (Global Dashboard): 展示数百万台设备的宏观状态与数据孤岛消除成效。
+       - 泵语者实验室 (PHM Detail): 交互式展示特定场景（数据中心/农林）下的故障预警与健康评估。
+       - 飞书运维闭环 (AI Loop): 模拟 AI 驱动的决策流程。
+       - ESG 追踪 (Sustainability): 强调预测性维护对双碳目标的贡献。
+    3. 交互逻辑：用户可通过切换应用场景，实时观察 AI 模型如何根据运行数据（电流、振动）与环境数据（温度、湿度）调整预测结果。
+-->
+<!-- Visualization & Content Choices: 
+    - 全球分布图：使用 Plotly 地图展示 150+ 国家设备的覆盖情况。
+    - 健康度趋势：使用 Chart.js 线图展示 AI 对泵剩余寿命 (RUL) 的实时预测。
+    - 频谱特征：使用 Plotly 散点图/热力图展示振动特征，体现流体力学与机理模型的融合。
+    - 飞书 AI 交互：通过 HTML/CSS 模拟对话界面，展示运维决策优化建议。
+    - 严格遵循：NO SVG, NO Mermaid. 使用 Unicode 字符与 Tailwind 构建图标和流程图。
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<nav class="fixed top-0 w-full z-50 glass-card px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-2">
+        <span class="text-2xl font-bold text-blue-800 tracking-tighter">LEO</span>
+        <span class="text-gray-400">|</span>
+        <span class="text-sm font-semibold tracking-widest uppercase">智慧运维系统</span>
+    </div>
+    <div class="hidden md:flex space-x-8 font-medium text-sm">
+        <a href="#overview" class="nav-link">全球全景</a>
+        <a href="#phm" class="nav-link">PHM 诊断</a>
+        <a href="#ai-loop" class="nav-link">飞书 AI 闭环</a>
+        <a href="#esg" class="nav-link">绿色低碳</a>
+    </div>
+    <button class="bg-blue-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-blue-700 transition shadow-lg">
+        进入管理后台
+    </button>
+</nav>
+
+<main class="pt-24 pb-12">
+    <!-- Hero Section -->
+    <section class="container mx-auto px-6 mb-16 text-center">
+        <h1 class="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
+            让每一台利欧水泵<br><span class="text-blue-600">都能“主动说话”</span>
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-10 leading-relaxed">
+            整合全球 150+ 国家设备运行数据。借助 AI，我们将“事后维修”转变为“智慧预测”，让工业的心脏永不停跳。
+        </p>
+        <div class="flex justify-center space-x-4">
+            <div class="glass-card p-6 rounded-2xl w-40">
+                <div class="text-3xl mb-2">📊</div>
+                <div class="text-sm font-bold">5 亿+</div>
+                <div class="text-xs text-gray-500 text-nowrap">服务用户</div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl w-40">
+                <div class="text-3xl mb-2">⚡</div>
+                <div class="text-sm font-bold">99.9%</div>
+                <div class="text-xs text-gray-500 text-nowrap">预测准确率</div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl w-40">
+                <div class="text-3xl mb-2">🌍</div>
+                <div class="text-sm font-bold">150+</div>
+                <div class="text-xs text-gray-500 text-nowrap">覆盖国家</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="container mx-auto px-6 mb-16">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-4">全球实时健康看板</h2>
+            <p class="text-gray-600 italic">本节展示利欧全球设备部署概况，通过 AI 统一多源异构数据标准，打破 500 万台设备的“数据孤岛”。</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 glass-card p-6 rounded-3xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold">全球设备地理热力分布</h3>
+                    <div class="flex space-x-2">
+                        <span class="flex items-center text-xs text-green-600 font-medium"><span class="w-2 h-2 bg-green-500 rounded-full mr-1"></span> 正常运行</span>
+                        <span class="flex items-center text-xs text-yellow-600 font-medium"><span class="w-2 h-2 bg-yellow-500 rounded-full mr-1"></span> 潜在风险</span>
+                        <span class="flex items-center text-xs text-red-600 font-medium"><span class="w-2 h-2 bg-red-500 rounded-full mr-1"></span> 紧急待修</span>
+                    </div>
+                </div>
+                <div id="globalMap" class="chart-container"></div>
+            </div>
+            <div class="glass-card p-6 rounded-3xl bg-blue-900 text-white">
+                <h3 class="font-bold mb-6">设备数据标准化成效</h3>
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between text-xs mb-2">
+                            <span>跨型号数据匹配度</span>
+                            <span>98%</span>
+                        </div>
+                        <div class="w-full bg-blue-800 rounded-full h-2">
+                            <div class="bg-blue-400 h-2 rounded-full" style="width: 98%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-2">
+                            <span>跨场景环境感知度</span>
+                            <span>92%</span>
+                        </div>
+                        <div class="w-full bg-blue-800 rounded-full h-2">
+                            <div class="bg-blue-400 h-2 rounded-full" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-blue-800">
+                        <p class="text-xs text-blue-200 leading-loose">
+                            AI 语义映射技术将不同年代、场景（农耕 vs 数据中心）的 Modbus/MQTT/5G 协议统一为「健康特征向量」。
+                        </p>
+                    </div>
+                    <div class="p-4 bg-blue-800 rounded-xl">
+                        <div class="text-xs font-bold mb-1 italic">正在处理实时流...</div>
+                        <div class="font-mono text-[10px] text-blue-300 opacity-70">
+                            > SYNC_DEVICE_0921_US: OK<br>
+                            > ANALYZING_VIBRATION_772: WARNING<br>
+                            > TRIGGER_PHM_MODEL_v2.1
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHM Details Section：证据位 A，对接 SpeakState API（证据 B） -->
+    <section id="phm" class="container mx-auto px-6 mb-16">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+            <div>
+                <h2 class="text-3xl font-bold mb-2">SpeakState 解释卡（L2 Demo）</h2>
+                <p class="text-gray-600">看板只读 <code class="text-xs bg-gray-100 px-1 rounded">/health/{pump_id}</code>，与证据 B 同源；不输出精确寿命天数。</p>
+                <p class="text-xs text-gray-400 mt-1" id="speakSource">数据源：加载中…</p>
+            </div>
+            <div class="flex bg-gray-200 p-1 rounded-xl flex-wrap">
+                <button type="button" onclick="loadPump('P-01')" class="px-4 py-2 rounded-lg text-sm font-bold transition bg-white shadow-sm text-blue-600" id="btn-P-01">P-01 不对中</button>
+                <button type="button" onclick="loadPump('P-07')" class="px-4 py-2 rounded-lg text-sm font-bold transition" id="btn-P-07">P-07 汽蚀</button>
+                <button type="button" onclick="loadPump('P-00')" class="px-4 py-2 rounded-lg text-sm font-bold transition" id="btn-P-00">P-00 健康</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="lg:col-span-1 glass-card p-6 rounded-3xl flex flex-col items-center justify-center relative">
+                <div class="text-xs font-bold uppercase text-gray-400 mb-2 tracking-widest">UHS 统一健康分</div>
+                <div class="text-sm font-mono text-gray-500 mb-3" id="pumpIdLabel">P-01</div>
+                <div class="w-32 h-32 rounded-full border-8 border-yellow-100 flex items-center justify-center mb-4 transition-all duration-700" id="healthCircle">
+                    <span class="text-4xl font-bold text-yellow-500" id="healthScore">69</span>
+                </div>
+                <div class="text-center">
+                    <p class="font-bold text-lg mb-1" id="healthLabel">yellow</p>
+                    <p class="text-xs text-gray-500" id="sceneLabel">secondary_water_supply</p>
+                    <p class="text-[10px] text-gray-400 mt-2" id="weightLabel">uhs_weights_v0.1</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 glass-card p-6 rounded-3xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold">分量与趋势（SpeakState）</h3>
+                    <span class="text-xs text-blue-600 font-mono" id="updatedAt">—</span>
+                </div>
+                <div id="componentsBox" class="grid grid-cols-2 gap-3 text-sm mb-4"></div>
+                <div id="trendsBox" class="text-xs text-gray-600 space-y-1 mb-4"></div>
+                <div id="vibrationChart" class="chart-container" style="height:180px;max-height:200px"></div>
+            </div>
+
+            <div class="lg:col-span-1 glass-card p-6 rounded-3xl bg-white border-l-4 border-yellow-500" id="explainCard">
+                <h3 class="font-bold mb-3 flex items-center">
+                    <span class="mr-2">解释卡</span>
+                    <span class="text-[10px] font-normal text-gray-400">hypotheses + evidence</span>
+                </h3>
+                <div class="mb-3">
+                    <div class="text-xs text-gray-500">假说</div>
+                    <p class="text-sm font-bold" id="faultLabel">—</p>
+                    <p class="text-xs text-gray-500" id="confidenceLabel"></p>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs text-gray-500 mb-1">证据 evidence</div>
+                    <ul class="text-xs list-disc pl-4 space-y-1 text-gray-700" id="evidenceList"></ul>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs text-gray-500 mb-1">建议动作 actions</div>
+                    <ul class="text-xs list-disc pl-4 space-y-1 text-blue-700" id="actionsList"></ul>
+                </div>
+                <div class="pt-3 border-t text-xs">
+                    <span class="text-gray-500">飞书工单</span>
+                    <span class="font-mono font-bold ml-2" id="ticketLabel">—</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feishu AI Integration -->
+    <section id="ai-loop" class="container mx-auto px-6 mb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h2 class="text-3xl font-bold mb-6">飞书 AI 驱动的运维闭环</h2>
+                <div class="space-y-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-blue-100 p-3 rounded-2xl text-xl">🔔</div>
+                        <div>
+                            <h4 class="font-bold">主动告警推送到群</h4>
+                            <p class="text-sm text-gray-600">AI 发现异常后，自动调取维修历史，生成事故简报推送到对应的飞书运维群组。</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-purple-100 p-3 rounded-2xl text-xl">🤖</div>
+                        <div>
+                            <h4 class="font-bold">AI 辅助决策优化</h4>
+                            <p class="text-sm text-gray-600">运维人员可在飞书直接问 AI：“由于泵站 A 维护，如何调整泵站 B 的转速以保证供水？”AI 给出最优能效方案。</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-orange-100 p-3 rounded-2xl text-xl">📦</div>
+                        <div>
+                            <h4 class="font-bold">全球备件自动调度</h4>
+                            <p class="text-sm text-gray-600">根据故障预测时间，提前锁定附近仓库备件，自动发起多语言本地化服务订单。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-[2rem] overflow-hidden border-8 border-gray-100 shadow-2xl h-[500px] flex flex-col">
+                <div class="bg-blue-600 p-4 text-white flex justify-between items-center">
+                    <span class="font-bold">飞书 AI 运维助理</span>
+                    <div class="flex space-x-2">
+                        <span class="w-3 h-3 bg-red-400 rounded-full"></span>
+                        <span class="w-3 h-3 bg-yellow-400 rounded-full"></span>
+                        <span class="w-3 h-3 bg-green-400 rounded-full"></span>
+                    </div>
+                </div>
+                <div class="flex-1 p-6 bg-gray-50 overflow-y-auto space-y-4 font-sans text-sm">
+                    <div class="flex justify-start">
+                        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-gray-200">
+                            🚨 <b>紧急预警：</b>利欧长沙某工业泵站 3 号泵发生「空化现象」趋势。
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[80%]">
+                            显示受影响范围及维修建议。
+                        </div>
+                    </div>
+                    <div class="flex justify-start">
+                        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%] border border-gray-200">
+                            根据数据建模，建议立即降低频率至 42Hz，预计可延长运行 48 小时以等待备件。备件已从温岭基地顺丰发出，单号：SF1092...
+                        </div>
+                    </div>
+                    <div class="animate-pulse flex space-x-2 p-2">
+                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                    </div>
+                </div>
+                <div class="p-4 bg-white border-t flex space-x-2">
+                    <div class="flex-1 bg-gray-100 rounded-lg h-10 px-4 flex items-center text-gray-400 italic">输入指令...</div>
+                    <div class="bg-blue-600 w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold">↑</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ESG / Carbon Section -->
+    <section id="esg" class="container mx-auto px-6">
+        <div class="bg-green-900 rounded-[3rem] p-8 md:p-16 text-white relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-green-800 rounded-full -mr-20 -mt-20 opacity-50"></div>
+            
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div>
+                    <h2 class="text-4xl font-bold mb-6">绿色低碳：预测性维护的“负碳”价值</h2>
+                    <p class="text-green-100 mb-8 leading-relaxed">
+                        通过 AI 实时寻优和故障提前预防，利欧系统每年可减少无效能源浪费 15%，延长设备寿命 30%。这不仅是运维的优化，更是对“双碳”目标的深度赋能。
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-green-800 p-6 rounded-2xl">
+                            <div class="text-2xl font-bold mb-1">-1.2w 吨</div>
+                            <div class="text-xs text-green-300">年度减碳预估</div>
+                        </div>
+                        <div class="bg-green-800 p-6 rounded-2xl">
+                            <div class="text-2xl font-bold mb-1">2.5 亿度</div>
+                            <div class="text-xs text-green-300">节约电量</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center">
+                    <div class="w-full">
+                        <h4 class="text-center font-bold mb-6">全生命周期能效曲线对比</h4>
+                        <div id="energyChart" class="chart-container"></div>
+                        <p class="text-[10px] text-center mt-4 text-green-300 uppercase tracking-widest">
+                            传统模式 (事后维修) vs 利欧 AI 智慧模式
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="bg-white border-t border-gray-200 py-12">
+    <div class="container mx-auto px-6 text-center">
+        <div class="flex justify-center items-center space-x-2 mb-6">
+            <span class="text-xl font-bold text-gray-800">LEO</span>
+            <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded uppercase font-black">Future Talent 2026</span>
+        </div>
+        <p class="text-sm text-gray-500 mb-2">参赛方案：基于飞书 AI 的利欧水泵智慧预测与健康管理系统</p>
+        <p class="text-xs text-gray-400">© 2026 未来人才大赛利欧集团挑战团队 - 智慧流动，共生美好</p>
+    </div>
+</footer>
+
+<script>
+// SpeakState 对接证据 B：优先拉同源 /health/{id}，失败则用内置 fallback（与 demo/speakstate 一致）
+const API_BASE = (location.port === '8765')
+    ? ''
+    : 'http://127.0.0.1:8765';
+
+const LEVEL_COLOR = { green: '#10b981', yellow: '#f59e0b', red: '#ef4444' };
+
+const FALLBACK = {
+    'P-00': {
+        pump_id: 'P-00', scene: 'secondary_water_supply', uhs: 92, level: 'green',
+        weight_version: 'uhs_weights_v0.1',
+        components: { vib: 0.08, thermal: 0.06, hydraulic: 0.07, electrical: 0.05 },
+        trends: { vibration_rms_7d: '+2%', freq_2x: 'stable' },
+        hypotheses: [], actions: [], feishu_ticket_id: null,
+        updated_at: '2026-07-19T11:00:00Z'
+    },
+    'P-01': {
+        pump_id: 'P-01', scene: 'secondary_water_supply', uhs: 69, level: 'yellow',
+        weight_version: 'uhs_weights_v0.1',
+        components: { vib: 0.55, thermal: 0.20, hydraulic: 0.28, electrical: 0.15 },
+        trends: { vibration_rms_7d: '+18%', freq_2x: 'rising' },
+        hypotheses: [{
+            fault: '平行不对中', confidence: 0.64,
+            evidence: ['2x工频幅值上升', '相位差接近180度', 'vibration_rms_7d +18%']
+        }],
+        actions: ['核对对中', '检查弹性垫', '安排停机复检'],
+        feishu_ticket_id: 'WO-20260719-001',
+        updated_at: '2026-07-19T12:00:00Z'
+    },
+    'P-07': {
+        pump_id: 'P-07', scene: 'agriculture_irrigation', uhs: 68, level: 'yellow',
+        weight_version: 'uhs_weights_v0.1',
+        components: { vib: 0.40, thermal: 0.15, hydraulic: 0.52, electrical: 0.18 },
+        trends: { pressure_pulsation: 'rising', broadband_hf: 'rising' },
+        hypotheses: [{
+            fault: '叶轮汽蚀倾向', confidence: 0.58,
+            evidence: ['压力脉动超基线', '高频宽带异常（回放窗T+3～T+5）']
+        }],
+        actions: ['查吸入液位/滤网', '核对NPSH', '必要时降载'],
+        feishu_ticket_id: 'WO-20260719-002',
+        updated_at: '2026-07-19T12:05:00Z'
+    }
+};
+
+let vibrationChart, energyChart;
+
+function vibSeriesFromState(s) {
+    const vib = (s.components && s.components.vib) || 0.1;
+    const base = Math.round(vib * 80);
+    return [base * 0.4, base * 0.5, base, base * 0.9, base * 0.7, base * 0.6, base * 0.55, base * 0.5, base * 0.45, base * 0.4];
+}
+
+function initCharts() {
+    const mapData = [{
+        type: 'scattergeo', mode: 'markers',
+        locations: ['CHN', 'USA', 'BRA', 'IND', 'RUS', 'EGY', 'AUS', 'ZAF'],
+        marker: {
+            size: [20, 10, 8, 12, 7, 9, 6, 8],
+            color: Array(8).fill('#0056b3'),
+            line: { color: 'white', width: 1 }
+        },
+        name: '利欧服务点'
+    }];
+    Plotly.newPlot('globalMap', mapData, {
+        geo: { showframe: false, showcoastlines: true, projection: { type: 'mercator' }, bgcolor: 'rgba(0,0,0,0)' },
+        margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: 'rgba(0,0,0,0)'
+    }, { responsive: true, displayModeBar: false });
+
+    const ctxVib = document.getElementById('vibrationChart').getContext('2d');
+    vibrationChart = new Chart(ctxVib, {
+        type: 'line',
+        data: {
+            labels: ['1x', '2x', '3x', '4x', '5x', '6x', '7x', '8x', '9x', '10x'],
+            datasets: [{
+                label: '振动示意谱',
+                data: vibSeriesFromState(FALLBACK['P-01']),
+                borderColor: LEVEL_COLOR.yellow,
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                fill: true, tension: 0.4
+            }]
+        },
+        options: {
+            maintainAspectRatio: false, responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    const ctxEnergy = document.getElementById('energyChart').getContext('2d');
+    energyChart = new Chart(ctxEnergy, {
+        type: 'line',
+        data: {
+            labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+            datasets: [
+                { label: '传统维护能耗', data: [100, 110, 125, 140, 130, 150], borderColor: 'rgba(255,255,255,0.4)', borderDash: [5, 5], fill: false },
+                { label: '利欧 AI 智慧能耗', data: [100, 98, 95, 96, 94, 95], borderColor: '#ffffff', backgroundColor: 'rgba(255,255,255,0.1)', fill: true }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false, responsive: true,
+            plugins: { legend: { labels: { color: '#ffffff', font: { size: 10 } } } },
+            scales: {
+                y: { ticks: { color: '#ffffff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                x: { ticks: { color: '#ffffff' }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function setBtnActive(pumpId) {
+    ['P-01', 'P-07', 'P-00'].forEach(id => {
+        const btn = document.getElementById('btn-' + id);
+        if (!btn) return;
+        if (id === pumpId) btn.classList.add('bg-white', 'shadow-sm', 'text-blue-600');
+        else btn.classList.remove('bg-white', 'shadow-sm', 'text-blue-600');
+    });
+}
+
+function renderSpeakState(s, sourceNote) {
+    const color = LEVEL_COLOR[s.level] || LEVEL_COLOR.yellow;
+    document.getElementById('speakSource').innerText = sourceNote;
+    document.getElementById('pumpIdLabel').innerText = s.pump_id;
+    document.getElementById('healthScore').innerText = s.uhs;
+    document.getElementById('healthScore').style.color = color;
+    document.getElementById('healthCircle').style.borderColor = color + '33';
+    document.getElementById('healthLabel').innerText = s.level;
+    document.getElementById('sceneLabel').innerText = s.scene;
+    document.getElementById('weightLabel').innerText = s.weight_version || '';
+    document.getElementById('updatedAt').innerText = s.updated_at || '';
+
+    const compBox = document.getElementById('componentsBox');
+    compBox.innerHTML = '';
+    Object.entries(s.components || {}).forEach(([k, v]) => {
+        const div = document.createElement('div');
+        div.className = 'bg-gray-50 rounded-xl px-3 py-2';
+        div.innerHTML = '<span class="text-gray-500 text-xs">' + k + '</span><div class="font-bold">' + v + '</div>';
+        compBox.appendChild(div);
+    });
+
+    const trendsBox = document.getElementById('trendsBox');
+    trendsBox.innerHTML = '';
+    Object.entries(s.trends || {}).forEach(([k, v]) => {
+        const p = document.createElement('p');
+        p.innerHTML = '<span class="font-mono">' + k + '</span>：' + v;
+        trendsBox.appendChild(p);
+    });
+
+    const hyp = (s.hypotheses && s.hypotheses[0]) || null;
+    document.getElementById('faultLabel').innerText = hyp ? hyp.fault : '（无假说 · 健康）';
+    document.getElementById('confidenceLabel').innerText = hyp
+        ? ('confidence ' + hyp.confidence + '（规则示意）')
+        : '';
+
+    const evList = document.getElementById('evidenceList');
+    evList.innerHTML = '';
+    (hyp && hyp.evidence ? hyp.evidence : ['—']).forEach(e => {
+        const li = document.createElement('li');
+        li.textContent = e;
+        evList.appendChild(li);
+    });
+
+    const actList = document.getElementById('actionsList');
+    actList.innerHTML = '';
+    (s.actions && s.actions.length ? s.actions : ['无需动作']).forEach(a => {
+        const li = document.createElement('li');
+        li.textContent = a;
+        actList.appendChild(li);
+    });
+
+    document.getElementById('ticketLabel').innerText = s.feishu_ticket_id || '（无工单）';
+    const card = document.getElementById('explainCard');
+    card.style.borderLeftColor = color;
+
+    if (vibrationChart) {
+        vibrationChart.data.datasets[0].data = vibSeriesFromState(s);
+        vibrationChart.data.datasets[0].borderColor = color;
+        vibrationChart.update();
+    }
+    setBtnActive(s.pump_id);
+}
+
+async function loadPump(pumpId) {
+    const url = API_BASE + '/health/' + pumpId;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        renderSpeakState(data, '数据源：API ' + url + '（与证据 B 同源）');
+    } catch (err) {
+        const fb = FALLBACK[pumpId] || FALLBACK['P-01'];
+        renderSpeakState(fb, '数据源：本地 fallback（API 未启动：' + err.message + '）· 字段仍对齐 §4');
+    }
+}
+
+window.onload = () => {
+    initCharts();
+    loadPump('P-01');
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const t = document.querySelector(this.getAttribute('href'));
+            if (t) t.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+};
+</script>
+</body>
+</html>

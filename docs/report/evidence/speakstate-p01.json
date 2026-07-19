@@ -1,0 +1,35 @@
+{
+  "pump_id": "P-01",
+  "scene": "secondary_water_supply",
+  "uhs": 69,
+  "level": "yellow",
+  "weight_version": "uhs_weights_v0.1",
+  "components": {
+    "vib": 0.55,
+    "thermal": 0.2,
+    "hydraulic": 0.28,
+    "electrical": 0.15
+  },
+  "trends": {
+    "vibration_rms_7d": "+18%",
+    "freq_2x": "rising"
+  },
+  "hypotheses": [
+    {
+      "fault": "平行不对中",
+      "confidence": 0.64,
+      "evidence": [
+        "2x工频幅值上升",
+        "相位差接近180度",
+        "vibration_rms_7d +18%"
+      ]
+    }
+  ],
+  "actions": [
+    "核对对中",
+    "检查弹性垫",
+    "安排停机复检"
+  ],
+  "feishu_ticket_id": "WO-20260719-001",
+  "updated_at": "2026-07-19T12:00:00Z"
+}

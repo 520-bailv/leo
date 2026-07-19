@@ -1,0 +1,15 @@
+---
+description: FeiShu-ai/docs 下备赛文档的结构与更新约定
+globs: FeiShu-ai/docs/**/*.md
+alwaysApply: false
+---
+
+# docs 文档维护约定
+
+编辑 `FeiShu-ai/docs/**/*.md` 时：
+
+1. 文首保留来源链接与日期（官网：https://activity.feishu.cn/future-talent#challenge）
+2. 命题数据以官网为准；推断内容单独标注，不与已确认信息混写
+3. 大表（全量命题）与分析（备选/释义）分文件维护，交叉用相对链接引用
+4. 新增专题文档命名：`kebab-case` 或清晰中文拼音主题名，例如 `open-proposal.md`、`team-notes.md`
+5. 改完后在回复中给出文件路径，便于用户打开核对
